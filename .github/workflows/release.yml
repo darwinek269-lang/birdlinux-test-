@@ -1,0 +1,23 @@
+name: release-iso
+on:
+  push:
+    branches: [iso-parts]
+    paths: [SHA256SUMS]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join the ISO and check it
+        run: |
+          cat parts/iso.* > birdlinux-0.1.9-amd64.iso
+          sha256sum -c SHA256SUMS
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.9 birdlinux-0.1.9-amd64.iso birdlinux-0.1.9-src.tar.gz SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target main --title "Birdlinux 0.1.9" \
+            --notes "Obraz ISO x86_64. Uruchomiony z ISO działa w RAM; instalator kasuje cały wybrany dysk."
